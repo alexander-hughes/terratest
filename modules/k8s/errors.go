@@ -138,6 +138,35 @@ func NewDaemonSetNotAvailableError(ds *appsv1.DaemonSet) DaemonSetNotAvailable {
 	return DaemonSetNotAvailable{ds}
 }
 
+// StatefulSetNotAvailable is returned when a Kubernetes statefulset has not yet rolled out its desired replicas.
+type StatefulSetNotAvailable struct {
+	statefulSet *appsv1.StatefulSet
+}
+
+// Error is a simple function to return a formatted error message as a string
+func (err StatefulSetNotAvailable) Error() string {
+	desired := int32(0)
+	if err.statefulSet.Spec.Replicas != nil {
+		desired = *err.statefulSet.Spec.Replicas
+	}
+
+	return fmt.Sprintf(
+		"StatefulSet %s is not available: generation observed %d/%d, ready %d/%d, current revision %s, update revision %s",
+		err.statefulSet.Name,
+		err.statefulSet.Status.ObservedGeneration,
+		err.statefulSet.Generation,
+		err.statefulSet.Status.ReadyReplicas,
+		desired,
+		err.statefulSet.Status.CurrentRevision,
+		err.statefulSet.Status.UpdateRevision,
+	)
+}
+
+// NewStatefulSetNotAvailableError returns a StatefulSetNotAvailable struct when Kubernetes deems a statefulset is not available
+func NewStatefulSetNotAvailableError(sts *appsv1.StatefulSet) StatefulSetNotAvailable {
+	return StatefulSetNotAvailable{sts}
+}
+
 // PodNotAvailable is returned when a Kubernetes service is not yet available to accept traffic.
 type PodNotAvailable struct {
 	pod *corev1.Pod
